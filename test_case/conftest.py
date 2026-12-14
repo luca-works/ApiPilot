@@ -116,7 +116,7 @@ def pytest_terminal_summary(terminalreporter):
     _ERROR = len([i for i in terminalreporter.stats.get('error', []) if i.when != 'teardown'])
     _FAILED = len([i for i in terminalreporter.stats.get('failed', []) if i.when != 'teardown'])
     _SKIPPED = len([i for i in terminalreporter.stats.get('skipped', []) if i.when != 'teardown'])
-    _TOTAL = terminalreporter._numcollected
+    _TOTAL = _PASSED + _FAILED + _SKIPPED + _ERROR
     _TIMES = time.monotonic() - START
 
     INFO.logger.info(f"成功用例数: {_PASSED}")
