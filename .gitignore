@@ -6,3 +6,8 @@ report/
 .idea/
 .DS_Store
 *.log
+Cache/
+logs/
+Files/
+test_case/**/test_*.py
+common/config.local.yaml

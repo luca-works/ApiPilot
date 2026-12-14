@@ -1,0 +1,608 @@
+case_common:
+  allureEpic: ApiPilot
+  allureFeature: Demo store
+  allureStory: Store API
+  fixtures:
+    post_login_save:
+      detail: POST /login
+      host: ${{host}}
+      url: /login
+      method: POST
+      requestType: JSON
+      headers: {}
+      data:
+        name: demo
+        pin: '0000'
+      is_run: true
+      dependence_case: false
+      sql: null
+      response_cache:
+        cache_name: session
+        jsonpath: $.token
+        cache_type: response
+      assert:
+        status_code: 200
+    put_cart_12:
+      detail: PUT /cart/1
+      host: ${{host}}
+      url: /cart/1
+      method: PUT
+      requestType: JSON
+      headers:
+        Authorization: Bearer $cache{session}
+      data:
+        qty: 2
+      is_run: true
+      dependence_case: false
+      sql: null
+      assert:
+        status_code: 200
+        check_0:
+          jsonpath: $.count
+          type: ==
+          value: 2
+          AssertType: null
+    put_cart_13:
+      detail: PUT /cart/1
+      host: ${{host}}
+      url: /cart/1
+      method: PUT
+      requestType: JSON
+      headers:
+        Authorization: Bearer $cache{session}
+      data:
+        qty: 3
+      is_run: true
+      dependence_case: false
+      sql: null
+      assert:
+        status_code: 200
+        check_0:
+          jsonpath: $.count
+          type: ==
+          value: 3
+          AssertType: null
+    post_orders_save:
+      detail: POST /orders
+      host: ${{host}}
+      url: /orders
+      method: POST
+      requestType: NONE
+      headers:
+        Authorization: Bearer $cache{session}
+      data: null
+      is_run: true
+      dependence_case: false
+      sql: null
+      response_cache:
+        cache_name: order
+        jsonpath: $.id
+        cache_type: response
+      assert:
+        status_code: 201
+    get_orders_order:
+      detail: GET /orders/{order}
+      host: ${{host}}
+      url: /orders/$cache{order}
+      method: GET
+      requestType: NONE
+      headers:
+        Authorization: Bearer $cache{session}
+      data: null
+      is_run: true
+      dependence_case: false
+      sql: null
+      assert:
+        status_code: 200
+        check_0:
+          jsonpath: $.count
+          type: ==
+          value: 2
+          AssertType: null
+    delete_orders_order:
+      detail: DELETE /orders/{order}
+      host: ${{host}}
+      url: /orders/$cache{order}
+      method: DELETE
+      requestType: NONE
+      headers:
+        Authorization: Bearer $cache{session}
+      data: null
+      is_run: true
+      dependence_case: false
+      sql: null
+      assert:
+        status_code: 200
+        check_0:
+          jsonpath: $.state
+          type: ==
+          value: cancelled
+          AssertType: null
+    put_cart_11:
+      detail: PUT /cart/1
+      host: ${{host}}
+      url: /cart/1
+      method: PUT
+      requestType: JSON
+      headers:
+        Authorization: Bearer $cache{session}
+      data:
+        qty: 1
+      is_run: true
+      dependence_case: false
+      sql: null
+      assert:
+        status_code: 200
+        check_0:
+          jsonpath: $.count
+          type: ==
+          value: 1
+          AssertType: null
+    post_orders:
+      detail: POST /orders
+      host: ${{host}}
+      url: /orders
+      method: POST
+      requestType: NONE
+      headers:
+        Authorization: Bearer $cache{session}
+      data: null
+      is_run: true
+      dependence_case: false
+      sql: null
+      assert:
+        status_code: 201
+store_01:
+  detail: Login and read profile
+  host: ${{host}}
+  url: /me
+  method: GET
+  requestType: NONE
+  headers:
+    Authorization: Bearer $cache{session}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 200
+    check_0:
+      jsonpath: $.name
+      type: ==
+      value: demo
+      AssertType: null
+  before:
+  - post_login_save
+store_02:
+  detail: Wrong PIN
+  host: ${{host}}
+  url: /login
+  method: POST
+  requestType: JSON
+  headers: {}
+  data:
+    name: demo
+    pin: '1234'
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 401
+store_03:
+  detail: Missing credentials
+  host: ${{host}}
+  url: /login
+  method: POST
+  requestType: JSON
+  headers: {}
+  data: {}
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 401
+store_04:
+  detail: Reject invalid session /me
+  host: ${{host}}
+  url: /me
+  method: GET
+  requestType: NONE
+  headers:
+    Authorization: Bearer invalid
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 401
+store_05:
+  detail: Reject invalid session /cart/1
+  host: ${{host}}
+  url: /cart/1
+  method: PUT
+  requestType: NONE
+  headers:
+    Authorization: Bearer invalid
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 401
+store_06:
+  detail: Reject invalid session /orders
+  host: ${{host}}
+  url: /orders
+  method: POST
+  requestType: NONE
+  headers:
+    Authorization: Bearer invalid
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 401
+store_07:
+  detail: Reject invalid session /orders/1
+  host: ${{host}}
+  url: /orders/1
+  method: GET
+  requestType: NONE
+  headers:
+    Authorization: Bearer invalid
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 401
+store_08:
+  detail: List products default
+  host: ${{host}}
+  url: /products
+  method: GET
+  requestType: NONE
+  headers: {}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 200
+    check_0:
+      jsonpath: $.items
+      type: ==
+      value:
+      - id: 1
+        name: Notebook
+      - id: 2
+        name: Pen
+      AssertType: null
+store_09:
+  detail: List products ?page=2
+  host: ${{host}}
+  url: /products?page=2
+  method: GET
+  requestType: NONE
+  headers: {}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 200
+    check_0:
+      jsonpath: $.items
+      type: ==
+      value:
+      - id: 3
+        name: Pencil
+      AssertType: null
+store_10:
+  detail: List products ?page=3
+  host: ${{host}}
+  url: /products?page=3
+  method: GET
+  requestType: NONE
+  headers: {}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 200
+    check_0:
+      jsonpath: $.items
+      type: ==
+      value: []
+      AssertType: null
+store_11:
+  detail: List products ?q=PEN
+  host: ${{host}}
+  url: /products?q=PEN
+  method: GET
+  requestType: NONE
+  headers: {}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 200
+    check_0:
+      jsonpath: $.items
+      type: ==
+      value:
+      - id: 2
+        name: Pen
+      - id: 3
+        name: Pencil
+      AssertType: null
+store_12:
+  detail: List products ?q=ink
+  host: ${{host}}
+  url: /products?q=ink
+  method: GET
+  requestType: NONE
+  headers: {}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 200
+    check_0:
+      jsonpath: $.items
+      type: ==
+      value: []
+      AssertType: null
+store_13:
+  detail: Invalid page 0
+  host: ${{host}}
+  url: /products?page=0
+  method: GET
+  requestType: NONE
+  headers: {}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 400
+store_14:
+  detail: Invalid page bad
+  host: ${{host}}
+  url: /products?page=bad
+  method: GET
+  requestType: NONE
+  headers: {}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 400
+store_15:
+  detail: Find product by ID
+  host: ${{host}}
+  url: /products/$url_param{item}
+  method: GET
+  requestType: NONE
+  headers: {}
+  data: null
+  is_run: true
+  dependence_case: true
+  sql: null
+  assert:
+    status_code: 200
+    check_0:
+      jsonpath: $.name
+      type: ==
+      value: Notebook
+      AssertType: null
+  dependence_case_data:
+  - case_id: store_08
+    dependent_data:
+    - dependent_type: response
+      jsonpath: $.items[0].id
+      replace_key: $url_param{item}
+store_16:
+  detail: Unknown product
+  host: ${{host}}
+  url: /products/99
+  method: GET
+  requestType: NONE
+  headers: {}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 404
+store_17:
+  detail: Reject quantity 0
+  host: ${{host}}
+  url: /cart/1
+  method: PUT
+  requestType: JSON
+  headers:
+    Authorization: Bearer $cache{session}
+  data:
+    qty: 0
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 400
+    check_0:
+      jsonpath: $.error
+      type: ==
+      value: invalid quantity
+      AssertType: null
+  before:
+  - post_login_save
+store_18:
+  detail: Reject quantity -1
+  host: ${{host}}
+  url: /cart/1
+  method: PUT
+  requestType: JSON
+  headers:
+    Authorization: Bearer $cache{session}
+  data:
+    qty: -1
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 400
+    check_0:
+      jsonpath: $.error
+      type: ==
+      value: invalid quantity
+      AssertType: null
+  before:
+  - post_login_save
+store_19:
+  detail: Reject quantity True
+  host: ${{host}}
+  url: /cart/1
+  method: PUT
+  requestType: JSON
+  headers:
+    Authorization: Bearer $cache{session}
+  data:
+    qty: true
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 400
+    check_0:
+      jsonpath: $.error
+      type: ==
+      value: invalid quantity
+      AssertType: null
+  before:
+  - post_login_save
+store_20:
+  detail: Reject quantity two
+  host: ${{host}}
+  url: /cart/1
+  method: PUT
+  requestType: JSON
+  headers:
+    Authorization: Bearer $cache{session}
+  data:
+    qty: two
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 400
+    check_0:
+      jsonpath: $.error
+      type: ==
+      value: invalid quantity
+      AssertType: null
+  before:
+  - post_login_save
+store_21:
+  detail: Edit and remove cart item
+  host: ${{host}}
+  url: /cart/1
+  method: DELETE
+  requestType: NONE
+  headers:
+    Authorization: Bearer $cache{session}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 200
+    check_0:
+      jsonpath: $.count
+      type: ==
+      value: 0
+      AssertType: null
+  before:
+  - post_login_save
+  - put_cart_12
+  - put_cart_13
+store_22:
+  detail: Empty checkout
+  host: ${{host}}
+  url: /orders
+  method: POST
+  requestType: NONE
+  headers:
+    Authorization: Bearer $cache{session}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 409
+  before:
+  - post_login_save
+store_23:
+  detail: Missing order
+  host: ${{host}}
+  url: /orders/99
+  method: GET
+  requestType: NONE
+  headers:
+    Authorization: Bearer $cache{session}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 404
+  before:
+  - post_login_save
+store_24:
+  detail: Create and cancel order
+  host: ${{host}}
+  url: /orders/$cache{order}
+  method: GET
+  requestType: NONE
+  headers:
+    Authorization: Bearer $cache{session}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 200
+    check_0:
+      jsonpath: $.state
+      type: ==
+      value: cancelled
+      AssertType: null
+  before:
+  - post_login_save
+  - put_cart_12
+  - post_orders_save
+  - get_orders_order
+  - delete_orders_order
+store_25:
+  detail: Checkout clears cart
+  host: ${{host}}
+  url: /orders
+  method: POST
+  requestType: NONE
+  headers:
+    Authorization: Bearer $cache{session}
+  data: null
+  is_run: true
+  dependence_case: false
+  sql: null
+  assert:
+    status_code: 409
+  before:
+  - post_login_save
+  - put_cart_11
+  - post_orders

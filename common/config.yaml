@@ -1,0 +1,15 @@
+ProjectName: [ApiPilot]
+TesterName: luca
+Env: demo
+host: http://127.0.0.1
+app_host: http://127.0.0.1
+real_time_update_test_cases: true
+NotificationType: 0
+excel_report: false
+mirror_source: https://pypi.org/simple
+MySqlDB: {switch: false, host: "", user: "", password: "", db: ""}
+DingTalk: {webhook: "", secret: ""}
+WeChat: {webhook: ""}
+FeiShuTalk: {webhook: "", report_url: ""}
+email: {send_user: "", email_host: "", stamp_key: "", send_list: []}
+report_url: http://127.0.0.1:8000
